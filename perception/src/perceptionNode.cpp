@@ -41,7 +41,7 @@ PerceptionNode::PerceptionNode()
         10);
 
     timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(100),
+        std::chrono::milliseconds(20),
         std::bind(&PerceptionNode::publishScenario, this));
 }
 
@@ -90,6 +90,11 @@ void PerceptionNode::pointCloudCallback(const sensor_msgs::msg::PointCloud2::Sha
 
 void PerceptionNode::publishScenario()
 {
+    crp_msgs::msg::Scenario m_scenarioMsg;
+    m_scenarioMsg.header.stamp = this->now();
+    m_scenarioMsg.header.frame_id = "base_link";
+    
+    pub_scenario_->publish(m_scenarioMsg);
 }
 
 }  // namespace perception

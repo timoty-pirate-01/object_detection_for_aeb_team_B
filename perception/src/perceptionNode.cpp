@@ -63,7 +63,7 @@ PerceptionNode::PerceptionNode()
     use_live_multisweep_ = this->declare_parameter<bool>("use_live_multisweep", false);
     fixed_frame_ = this->declare_parameter<std::string>("fixed_frame", "odom");
     const auto pointcloud_topic =
-        this->declare_parameter<std::string>("pointcloud_topic", "pointcloud");
+        this->declare_parameter<std::string>("pointcloud_topic", "lexus3/os_center/points");
     preprocessor_ = std::make_unique<PointCloudPreprocessor>(
         centerPointPillarNuscenesConfig());
 
@@ -84,7 +84,7 @@ PerceptionNode::PerceptionNode()
         10);
 
     timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(100),
+        std::chrono::milliseconds(20),
         std::bind(&PerceptionNode::publishScenario, this));
 }
 
@@ -297,6 +297,43 @@ void PerceptionNode::runInference(
 
 void PerceptionNode::publishScenario()
 {
+    crp_msgs::msg::Scenario m_scenarioMsg;
+    m_scenarioMsg.header.stamp = this->now();
+    m_scenarioMsg.header.frame_id = "base_link";
+
+    for (const auto & detection : latest_detections_) {
+        autoware_perception_msgs::msg::PredictedObject object;
+
+        // position
+        object.kinematics.initial_pose_with_covariance.pose.position.x = detection.x;
+        object.kinematics.initial_pose_with_covariance.pose.position.y = detection.y;
+        object.kinematics.initial_pose_with_covariance.pose.position.z = detection.z;
+
+        // orientation
+        object.kinematics.initial_pose_with_covariance.pose.orientation.x = 0.0;
+        object.kinematics.initial_pose_with_covariance.pose.orientation.y = 0.0;
+        object.kinematics.initial_pose_with_covariance.pose.orientation.z = std::sin(detection.yaw * 0.5);
+        object.kinematics.initial_pose_with_covariance.pose.orientation.w = std::cos(detection.yaw * 0.5);
+
+        // velocity
+        object.kinematics.initial_twist_with_covariance.twist.linear.x = detection.vx;
+        object.kinematics.initial_twist_with_covariance.twist.linear.y = detection.vy;
+
+        // shape
+        object.shape.dimensions.x = detection.length;
+        object.shape.dimensions.y = detection.width;
+        object.shape.dimensions.z = detection.height;
+
+        // classification
+        autoware_perception_msgs::msg::ObjectClassification objectClassification;
+        objectClassification.label = detection.class_id;
+        objectClassification.probability = detection.score;
+        object.classification.push_back(objectClassification);
+
+        m_scenarioMsg.local_moving_objects.objects.push_back(object);
+    }
+    
+    pub_scenario_->publish(m_scenarioMsg);
 }
 
 }  // namespace perception

@@ -90,8 +90,6 @@ install(DIRECTORY
 )
 
 install(DIRECTORY
-  config
-  launch
   model
   DESTINATION share/${PROJECT_NAME}
 )

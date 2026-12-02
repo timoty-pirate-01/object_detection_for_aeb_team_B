@@ -1,0 +1,8 @@
+/behavior_planner:
+    ros__parameters:
+        publish_rate: 50.0 # hz
+        critical_distance: 200.0 # meters
+        warning_threshold: -1.5 # m/s^2
+        emergency_threshold: -2.5 # m/s^2
+        object_loss_grace_period: 1.0 # seconds - hold the last detected critical object this long before falling back to NO_ACTION (must be longer than the perception interval, ~0.4 s, or one missed detection releases the brake)
+        scenario_timeout: 1.5 # seconds - without a new scenario message the stored objects are discarded

@@ -1,0 +1,4 @@
+/ctrl_long_emergency:
+    ros__parameters:
+        publish_rate: 20 # ms
+        delay_time: 1.0 # s -> 60ms

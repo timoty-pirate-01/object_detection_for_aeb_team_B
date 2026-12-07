@@ -1,6 +1,6 @@
 #!/bin/bash
 
-IMAGE_NAME="ghcr.io/timoty-pirate-01/object_detection_for_aeb_team_b:sha-7d99004"
+IMAGE_NAME="ghcr.io/timoty-pirate-01/object_detection_for_aeb_team_b:latest"
 ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
 
 docker pull "$IMAGE_NAME"

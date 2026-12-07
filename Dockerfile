@@ -2,6 +2,7 @@ FROM ros:humble-ros-base
 
 RUN apt update && apt upgrade -y
 RUN apt install wget -y
+RUN apt install ros-humble-rmw-cyclonedds-cpp -y
 
 WORKDIR /ws
 

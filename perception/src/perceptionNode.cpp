@@ -79,6 +79,15 @@ PerceptionNode::PerceptionNode()
         10,
         std::bind(&PerceptionNode::pointCloudCallback, this, std::placeholders::_1));
 
+    sub_odometry_ = this->create_subscription<nav_msgs::msg::Odometry>(
+        "novatel/oem7/odom",
+        10,
+        std::bind(&PerceptionNode::odometryCallback, this, std::placeholders::_1));
+
+    pub_ego_ = this->create_publisher<crp_msgs::msg::Ego>(
+        "ego",
+        10);
+
     pub_scenario_ = this->create_publisher<crp_msgs::msg::Scenario>(
         "scenario",
         10);
@@ -293,6 +302,30 @@ void PerceptionNode::runInference(
         voxelized.num_points.size(),
         outputs.size(),
         latest_detections_.size());
+}
+
+void PerceptionNode::odometryCallback(
+    const nav_msgs::msg::Odometry::ConstSharedPtr msg)
+{
+    if (!msg) {
+        RCLCPP_WARN_THROTTLE(
+            get_logger(), *get_clock(), 2000,
+            "Üres Odometry üzenet érkezett");
+        return;
+    }
+
+    crp_msgs::msg::Ego m_egoMsg;
+    
+    m_egoMsg.header.stamp = this->now();
+    m_egoMsg.header.frame_id = "base_link";
+
+    m_egoMsg.pose.pose.position.x = 0.0;
+    m_egoMsg.pose.pose.position.y = 0.0;
+    m_egoMsg.pose.pose.position.z = 0.0;
+    
+    m_egoMsg.twist.twist = msg->twist.twist;
+
+    pub_ego_->publish(m_egoMsg);
 }
 
 void PerceptionNode::publishScenario()

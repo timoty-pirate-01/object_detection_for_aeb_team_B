@@ -8,6 +8,8 @@
 #include <onnxruntime_cxx_api.h>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
+#include <nav_msgs/msg/odometry.hpp>
+#include <crp_msgs/msg/ego.hpp>
 #include <crp_msgs/msg/scenario.hpp>
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
@@ -26,6 +28,7 @@ public:
 
 private:
     void pointCloudCallback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr msg);
+    void odometryCallback(const nav_msgs::msg::Odometry::ConstSharedPtr msg);
     void publishScenario();
     void loadModel(const std::string & model_path, bool use_cuda);
     void runInference(
@@ -33,6 +36,8 @@ private:
         std::int64_t timestamp_ns);
 
     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pointcloud_;
+    rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_odometry_;
+    rclcpp::Publisher<crp_msgs::msg::Ego>::SharedPtr pub_ego_;
     rclcpp::Publisher<crp_msgs::msg::Scenario>::SharedPtr pub_scenario_;
     rclcpp::TimerBase::SharedPtr timer_;
     tf2_ros::Buffer tf_buffer_;

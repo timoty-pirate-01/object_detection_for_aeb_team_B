@@ -8,6 +8,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(crp_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
@@ -64,6 +65,7 @@ target_link_libraries(perception_node pointcloud_preprocessor live_multisweep ce
 ament_target_dependencies(perception_node
   rclcpp
   sensor_msgs
+  nav_msgs
   crp_msgs
   std_msgs
   tf2
